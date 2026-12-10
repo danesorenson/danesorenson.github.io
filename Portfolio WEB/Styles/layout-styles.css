@@ -1,0 +1,320 @@
+/* Dane Sorenson, IS 201 Section 001, December 6, 2026 */
+
+/* Color palette used throughout:
+   Text:   #2c3e50  (slate blue)
+   Navy:   #1f3a5f  (headings)
+   Accent: #b3262e  (deep red: links, highlights, buttons)
+   Light:  #f4f6f8  (soft panel backgrounds) */
+
+/* Makes padding count inside each box's width and height */
+* { box-sizing: border-box; }
+
+/* Page-wide styles: font, text color, and the pinstripe background */
+body {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #2c3e50;
+  background-color: #f4f1e8; /* cream fallback behind the stripes */
+  background-image: url('../Images/pinstripe.png');
+  background-repeat: repeat;
+}
+
+/* Headings */
+h1, h2, h3 {
+  color: #1f3a5f;
+  line-height: 1.25;
+}
+
+h1 {
+  margin-top: 0;
+  font-size: 32px;
+}
+
+h2 {
+  margin-top: 40px;
+  padding-bottom: 6px;
+  font-size: 22px;
+  border-bottom: 2px solid #b3262e; /* red accent line under each section title */
+}
+
+h3 { font-size: 17px; }
+
+/* Links: deep red that fades to navy on hover */
+a {
+  color: #b3262e;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+a:hover { color: #1f3a5f; }
+
+/* Subtle shadow on every image */
+img {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ---------- Layout blocks ---------- */
+
+/* Shared by every div: white panel floating over the pinstripes */
+.common {
+  position: absolute;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid #e3e6ea;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.header {
+  top: 5px;
+  left: 5px;
+  right: 5px;
+  height: 100px;
+  z-index: 2;
+  padding: 0 24px;
+  display: flex;                    /* lines the brand and nav up in a row */
+  align-items: center;
+  justify-content: space-between;   /* brand on the left, nav on the right */
+}
+
+.left-menu {
+  top: 114px;
+  left: 5px;
+  width: 140px;
+  bottom: 39px;
+  z-index: 1;
+  padding: 20px 14px;
+}
+
+.main-body {
+  top: 114px;
+  left: 154px;
+  right: 194px;
+  bottom: 39px;
+  overflow: auto;
+  padding: 28px 36px;
+  background-color: #ffffff;
+}
+
+.right-menu {
+  top: 114px;
+  right: 5px;
+  width: 180px;
+  bottom: 39px;
+  padding: 20px 16px;
+  font-size: 14px;
+}
+
+.footer {
+  position: fixed; /* overrides absolute: footer stays at the bottom of the screen */
+  bottom: 5px;
+  left: 5px;
+  right: 5px;
+  height: 28px;
+  font-size: 12px;
+  line-height: 26px;
+  color: #6b7a89;
+  text-align: center;
+}
+
+/* ---------- Header ---------- */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header-photo {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;   /* round, logo-style photo */
+  object-fit: cover;    /* crops instead of stretching */
+}
+
+.site-name {
+  font-size: 24px;
+  font-weight: bold;
+  color: #1f3a5f;
+  letter-spacing: 0.5px;
+}
+
+.subheader a {
+  margin-left: 24px;
+  font-weight: bold;
+  color: #2c3e50;
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.subheader a:hover { color: #b3262e; }
+
+/* Highlights the page you are on */
+.subheader a.active {
+  color: #b3262e;
+  border-bottom-color: #b3262e;
+}
+
+/* ---------- Left menu ---------- */
+
+.menu-title {
+  margin-top: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #6b7a89;
+}
+
+.left-menu a {
+  display: block;
+  padding: 5px 0;
+  font-size: 14px;
+}
+
+/* ---------- Main body content ---------- */
+
+/* Intro paragraph with the photo floated to the right */
+.intro { overflow: hidden; } /* keeps the floated photo inside this block */
+
+.intro-photo {
+  float: right;
+  height: 160px;
+  margin: 0 0 12px 24px;
+  border-radius: 6px;
+}
+
+/* Story paragraphs: matching cards with a red accent on the left */
+.story-card {
+  margin: 18px 0;
+  padding: 4px 20px 8px;
+  background-color: #f4f6f8;
+  border-left: 4px solid #b3262e;
+  border-radius: 4px;
+}
+
+.story-card h3 { margin: 12px 0 4px; }
+
+.story-card strong { color: #b3262e; }
+
+/* Ordered list of cards, with nested unordered lists inside */
+.gear-list {
+  padding-left: 0;
+  list-style-position: inside;
+}
+
+.gear-list > li {
+  margin: 14px 0;
+  padding: 14px 20px;
+  background-color: #f4f6f8;
+  border-radius: 6px;
+  font-weight: bold;
+  color: #1f3a5f;
+}
+
+.list-label { font-size: 17px; }
+
+.gear-list ul {
+  margin: 8px 0 0;
+  font-weight: normal;
+  color: #2c3e50;
+}
+
+/* Genres shown as small pill-shaped tags */
+.tags {
+  list-style: none;
+  padding-left: 0;
+}
+
+.tags li {
+  display: inline-block;
+  margin: 4px 6px 4px 0;
+  padding: 4px 14px;
+  background-color: #ffffff;
+  border: 1px solid #b3262e;
+  border-radius: 20px;
+  font-size: 13px;
+  color: #b3262e;
+}
+
+/* Embedded YouTube video and Tableau graph, centered */
+.video,
+.tableau {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.video iframe {
+  max-width: 100%;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Gives the Tableau graph a fixed width so auto margins can center it */
+tableau-viz {
+  display: block;
+  width: 800px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+tableau-viz iframe {
+  display: block;
+  margin: 0 auto;
+}
+
+.caption {
+  font-style: italic;
+  font-size: 14px;
+  color: #6b7a89;
+}
+
+.back-to-top {
+  margin-top: 30px;
+  text-align: center;
+}
+
+/* ---------- Right menu ---------- */
+
+.right-menu h3 { margin: 0 0 6px; }
+
+.right-menu p { margin-top: 0; }
+
+.right-menu h3 + p { margin-bottom: 14px; }
+
+/* Booking button: red that fades to navy on hover */
+.button {
+  display: block;
+  margin-bottom: 28px;
+  padding: 8px 0;
+  text-align: center;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: #b3262e;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}
+
+.button:hover {
+  color: #ffffff;
+  background-color: #1f3a5f;
+}
+
+/* ---------- Beat Lab link ---------- */
+.cta-wrap { text-align: center; }
+
+.cta {
+  display: inline-block;
+  padding: 12px 28px;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: #b3262e;
+  border-radius: 6px;
+  transition: background-color 0.3s ease;
+}
+
+.cta:hover {
+  color: #ffffff;
+  background-color: #1f3a5f;
+}
