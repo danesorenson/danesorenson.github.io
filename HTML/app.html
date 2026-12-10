@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<!-- Dane Sorenson, IS 201 Section 001, December 2026 -->
+<!-- Beat Lab: a small web app built in collaboration with AI. Styles, HTML, and scripts all live on this one page. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beat Lab | Dane Sorenson</title>
+  <style>
+    :root {
+      --bg: #0f1622;
+      --panel: #18212f;
+      --panel2: #212c3d;
+      --line: #33425a;
+      --text: #e8edf3;
+      --muted: #93a1b3;
+      --a: #f0b429;      /* Deck A amber */
+      --b: #4cc3e6;      /* Deck B cyan */
+      --accent: #e0524a; /* red accent */
+      --good: #3ecf8e;   /* green for "on beat" */
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      color: var(--text);
+      background: radial-gradient(circle at top, #1b2840, #0b111a 70%) fixed;
+      min-height: 100vh;
+    }
+
+    a { color: var(--b); text-decoration: none; transition: color 0.3s ease; }
+    a:hover { color: #ffffff; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 20px 20px 40px; }
+
+    /* ---------- Header ---------- */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    h1 {
+      margin: 18px 0 4px;
+      font-size: 42px;
+      letter-spacing: 1px;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .tagline { margin: 0 0 20px; color: var(--muted); }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 22px; }
+
+    .tab {
+      flex: 1;
+      padding: 14px;
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .tab:hover { color: var(--text); }
+
+    .tab.active {
+      color: #ffffff;
+      background: var(--panel2);
+      border-color: var(--accent);
+    }
+
+    .mode { display: none; }
+    .mode.active { display: block; }
+
+    .howto {
+      margin: 0 0 18px;
+      padding: 14px 18px;
+      background: var(--panel);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      color: #cfd8e3;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 7px;
+      font-family: inherit;
+      font-size: 13px;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-bottom-width: 3px;
+      border-radius: 5px;
+    }
+
+    /* ---------- Buttons and inputs ---------- */
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      font-size: 15px;
+      color: var(--text);
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: #2b3a52; }
+
+    .btn.primary {
+      font-weight: bold;
+      color: #ffffff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn.primary:hover { background: #c43f38; }
+
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    select {
+      padding: 9px 12px;
+      font-size: 15px;
+      color: var(--text);
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--b); }
+
+    /* ---------- Beatmatch decks ---------- */
+    .decks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .deck {
+      padding: 18px 20px 20px;
+      text-align: center;
+      background: var(--panel);
+      border-top: 4px solid var(--a);
+      border-radius: 14px;
+    }
+
+    .deck-b { border-top-color: var(--b); }
+
+    .deck h2 { margin: 0; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; }
+    .deck-a h2 { color: var(--a); }
+    .deck-b h2 { color: var(--b); }
+
+    .deck-note { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+    .platter {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      margin: 16px auto;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, #161b22 0 3px, #22282f 3px 5px);
+      box-shadow: 0 0 0 6px #2a3547, 0 8px 22px rgba(0, 0, 0, 0.5);
+    }
+
+    .platter::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 46px;
+      height: 46px;
+      margin: -23px 0 0 -23px;
+      border-radius: 50%;
+      background: var(--a);
+    }
+
+    .deck-b .platter::after { background: var(--b); }
+
+    .marker {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      width: 4px;
+      height: 28px;
+      margin-left: -2px;
+      background: #ffffff;
+      border-radius: 2px;
+    }
+
+    .bpm {
+      font-size: 32px;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bpm small { font-size: 14px; color: var(--muted); font-weight: normal; }
+
+    .beats { display: flex; gap: 8px; justify-content: center; margin: 10px 0 4px; }
+
+    .beats span {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2a3547;
+    }
+
+    .deck-a .beats span.on { background: var(--a); box-shadow: 0 0 12px var(--a); }
+    .deck-b .beats span.on { background: var(--b); box-shadow: 0 0 12px var(--b); }
+
+    .fader { margin-top: 14px; text-align: left; }
+
+    .fader label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .fader label strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .nudges { display: flex; gap: 8px; margin-top: 12px; }
+    .nudges .btn { flex: 1; padding: 10px 6px; font-size: 14px; }
+
+    .phase-wrap {
+      margin: 20px 0;
+      padding: 14px 18px;
+      background: var(--panel);
+      border-radius: 10px;
+    }
+
+    .phase-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .phase-top strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .phase-meter {
+      position: relative;
+      height: 18px;
+      margin: 8px 0 4px;
+      background: var(--panel2);
+      border-radius: 9px;
+    }
+
+    .phase-meter .center {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      left: 50%;
+      width: 2px;
+      background: var(--muted);
+    }
+
+    .phase-dot {
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: background 0.2s;
+    }
+
+    .phase-dot.good { background: var(--good); box-shadow: 0 0 10px var(--good); }
+
+    .phase-ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .center-btn { display: block; margin: 0 auto 18px; padding: 14px 40px; font-size: 18px; }
+
+    /* ---------- Results ---------- */
+    .result {
+      display: none;
+      padding: 18px 22px;
+      background: var(--panel);
+      border-left: 4px solid var(--good);
+      border-radius: 8px;
+    }
+
+    .result.show { display: block; }
+
+    .score { font-size: 44px; font-weight: bold; line-height: 1.1; }
+    .score small { font-size: 18px; color: var(--muted); }
+    .rating { margin: 2px 0 8px; font-size: 20px; font-weight: bold; }
+    .result p { margin: 4px 0; color: #cfd8e3; }
+
+    .best { margin-top: 14px; font-size: 14px; color: var(--muted); text-align: center; }
+    .best strong { color: var(--text); }
+
+    /* ---------- Tap tempo ---------- */
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .sub-tabs .btn.active { border-color: var(--b); color: #ffffff; background: #24364d; }
+
+    .tap-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .tap-pad {
+      width: 200px;
+      height: 200px;
+      margin: 0 auto;
+      display: block;
+      font-size: 30px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #ffffff;
+      background: radial-gradient(circle at 35% 30%, #f07a72, var(--accent) 60%, #a8342e);
+      border: none;
+      border-radius: 50%;
+      box-shadow: 0 10px 26px rgba(224, 82, 74, 0.35);
+      cursor: pointer;
+      transition: transform 0.07s ease;
+    }
+
+    .tap-pad.hit { transform: scale(0.92); }
+
+    .readout {
+      padding: 18px 20px;
+      background: var(--panel);
+      border-radius: 12px;
+    }
+
+    .readout .big {
+      font-size: 46px;
+      font-weight: bold;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout .big small { font-size: 18px; color: var(--muted); font-weight: normal; }
+
+    .status { min-height: 24px; margin: 6px 0 10px; font-weight: bold; color: var(--a); }
+
+    .beat-light {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      margin-right: 6px;
+      vertical-align: middle;
+      border-radius: 50%;
+      background: #2a3547;
+    }
+
+    .beat-light.on { background: var(--a); box-shadow: 0 0 12px var(--a); }
+
+    .meta { font-size: 14px; color: var(--muted); }
+
+    .target-row { margin-bottom: 16px; }
+    .target-row label { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
+    .target-row strong { color: var(--text); }
+
+    .graph-title {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tapgraph {
+      position: relative;
+      display: flex;
+      gap: 4px;
+      height: 120px;
+      margin: 6px 0 18px;
+      padding: 0 10px;
+      overflow: hidden;
+      background: var(--panel);
+      border-radius: 10px;
+    }
+
+    .tapgraph::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .tapgraph .bar { position: relative; flex: 0 0 12px; height: 100%; }
+
+    .tapgraph .bar span {
+      position: absolute;
+      left: 0;
+      right: 0;
+      min-height: 2px;
+      border-radius: 3px;
+    }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      .decks, .tap-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="about.html">&larr; Back to About Me</a>
+      <a href="../index.html">Dane Sorenson</a>
+    </div>
+
+    <h1>Beat <span>Lab</span></h1>
+    <p class="tagline">Two core DJ skills, one page: lock two tracks together, and keep perfect time.</p>
+
+    <div class="tabs">
+      <button class="tab active" data-mode="match">Beatmatch</button>
+      <button class="tab" data-mode="tap">Tap Tempo Trainer</button>
+    </div>
+
+    <!-- ================= BEATMATCH ================= -->
+    <section class="mode active" id="mode-match">
+      <p class="howto">
+        Deck A is already playing. Your job is to bring Deck B in on beat. First match the <strong>tempo</strong> with the pitch fader, then <strong>nudge</strong> Deck B until its kick and clap land right on top of Deck A's kick. When it sounds like one track, hit <strong>Lock It In</strong>.
+        Keys: <kbd>&uarr;</kbd> <kbd>&darr;</kbd> pitch, hold <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to nudge.
+      </p>
+
+      <div class="row">
+        <select id="difficulty" aria-label="Difficulty">
+          <option value="easy">Easy: see Deck B's BPM and the phase meter</option>
+          <option value="hard">Hard: ears only, like a real booth</option>
+        </select>
+        <button class="btn primary" id="startMatch">Start Round</button>
+        <button class="btn" id="stopMatch" disabled>Stop</button>
+      </div>
+
+      <div class="decks">
+        <div class="deck deck-a">
+          <h2>Deck A</h2>
+          <p class="deck-note">Kick + hi-hat · tempo locked</p>
+          <div class="platter" id="platterA"><div class="marker"></div></div>
+          <div class="bpm"><span id="bpmA">---.-</span> <small>BPM</small></div>
+          <div class="beats" id="beatsA"><span></span><span></span><span></span><span></span></div>
+        </div>
+
+        <div class="deck deck-b">
+          <h2>Deck B</h2>
+          <p class="deck-note">Kick + clap · you control this one</p>
+          <div class="platter" id="platterB"><div class="marker"></div></div>
+          <div class="bpm"><span id="bpmB">---.-</span> <small>BPM</small></div>
+          <div class="beats" id="beatsB"><span></span><span></span><span></span><span></span></div>
+
+          <div class="fader">
+            <label for="pitch">Pitch fader <strong id="pitchLabel">+0.00%</strong></label>
+            <input type="range" id="pitch" min="-8" max="8" step="0.02" value="0">
+          </div>
+
+          <div class="nudges">
+            <button class="btn" id="pitchDown">&minus;0.1%</button>
+            <button class="btn" id="nudgeBack">&larr; Nudge back</button>
+            <button class="btn" id="nudgeFwd">Nudge fwd &rarr;</button>
+            <button class="btn" id="pitchUp">+0.1%</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase-wrap" id="phaseWrap">
+        <div class="phase-top">
+          <span>Phase meter</span>
+          <span>Deck B is <strong id="phaseMs">0 ms</strong></span>
+        </div>
+        <div class="phase-meter">
+          <div class="center"></div>
+          <div class="phase-dot" id="phaseDot"></div>
+        </div>
+        <div class="phase-ends"><span>&larr; B is behind</span><span>B is ahead &rarr;</span></div>
+      </div>
+
+      <button class="btn primary center-btn" id="lockBtn" disabled>Lock It In</button>
+
+      <div class="result" id="matchResult"></div>
+      <p class="best">Best beatmatch score: <strong id="bestMatch">none yet</strong></p>
+    </section>
+
+    <!-- ================= TAP TEMPO ================= -->
+    <section class="mode" id="mode-tap">
+      <div class="sub-tabs">
+        <button class="btn active" data-sub="find">Find the BPM</button>
+        <button class="btn" data-sub="hold">Hold the Tempo</button>
+      </div>
+
+      <p class="howto" id="tapHowto"></p>
+
+      <div class="target-row" id="targetRow">
+        <label for="target">Target tempo <strong><span id="targetLabel">120</span> BPM</strong></label>
+        <input type="range" id="target" min="80" max="160" step="1" value="120">
+      </div>
+
+      <div class="row">
+        <button class="btn primary" id="startTap">Start</button>
+        <button class="btn" id="revealBtn" disabled>Reveal My Score</button>
+        <button class="btn" id="stopTap" disabled>Stop</button>
+      </div>
+
+      <div class="tap-grid">
+        <button class="tap-pad" id="tapPad">TAP</button>
+        <div class="readout">
+          <div class="meta"><span class="beat-light" id="beatLight"></span><span id="tapReadoutLabel">Your tempo</span></div>
+          <div class="big"><span id="tapBpm">---.-</span> <small>BPM</small></div>
+          <div class="status" id="tapStatus">Press Start, then tap the pad or hit <kbd>Space</kbd>.</div>
+          <div class="meta">Taps: <strong id="tapCount">0</strong> · Steadiness: <strong id="tapSteady">-</strong></div>
+        </div>
+      </div>
+
+      <div class="graph-title"><span>Each tap compared to the real beat</span><span>above = rushing · below = dragging</span></div>
+      <div class="tapgraph" id="tapGraph"></div>
+
+      <div class="result" id="tapResult"></div>
+      <p class="best">Best Find the BPM: <strong id="bestFind">none yet</strong> · Best Hold the Tempo: <strong id="bestHold">none yet</strong></p>
+    </section>
+
+    <footer>
+      Beat Lab, built by Dane Sorenson in collaboration with AI · IS 201 ·
+      <a href="about.html">About Me</a> · <a href="../index.html">Home</a>
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================
+       AUDIO ENGINE: every sound is synthesized in the browser
+       ========================================================= */
+    let ctx = null;
+    let master = null;
+    let noiseBuf = null;
+
+    function audio() {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        master = ctx.createGain();
+        master.gain.value = 0.8;
+        master.connect(ctx.destination);
+
+        // Half a second of white noise, reused for hats and claps
+        noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+
+    function kick(t, startFreq = 150, vol = 0.9) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.setValueAtTime(startFreq, t);
+      osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(t);
+      osc.stop(t + 0.4);
+    }
+
+    function noiseHit(t, type, freq, vol, decay, q = 1) {
+      const src = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      src.buffer = noiseBuf;
+      filter.type = type;
+      filter.frequency.value = freq;
+      filter.Q.value = q;
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + decay);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(master);
+      src.start(t);
+      src.stop(t + decay + 0.05);
+    }
+
+    function hat(t) {
+      noiseHit(t, "highpass", 7000, 0.18, 0.05);
+    }
+
+    function clap(t) {
+      noiseHit(t, "bandpass", 1400, 0.7, 0.03, 0.8);
+      noiseHit(t + 0.012, "bandpass", 1400, 0.6, 0.03, 0.8);
+      noiseHit(t + 0.024, "bandpass", 1200, 0.55, 0.16, 0.8);
+    }
+
+    /* =========================================================
+       SHARED HELPERS
+       ========================================================= */
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const mean = (arr) => arr.reduce((s, x) => s + x, 0) / arr.length;
+    const stdev = (arr) => {
+      const m = mean(arr);
+      return Math.sqrt(mean(arr.map((x) => (x - m) ** 2)));
+    };
+
+    function loadBest(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function saveBest(key, score) {
+      const old = Number(loadBest(key) || -1);
+      if (score > old) {
+        try { localStorage.setItem(key, String(score)); } catch (e) {}
+        return true;
+      }
+      return false;
+    }
+
+    function showBests() {
+      $("bestMatch").textContent = loadBest("beatlab-match") ?? "none yet";
+      $("bestFind").textContent = loadBest("beatlab-find") ?? "none yet";
+      $("bestHold").textContent = loadBest("beatlab-hold") ?? "none yet";
+    }
+
+    function rate(score, labels) {
+      if (score >= 90) return labels[0];
+      if (score >= 75) return labels[1];
+      if (score >= 50) return labels[2];
+      return labels[3];
+    }
+
+    /* =========================================================
+       TABS
+       ========================================================= */
+    let currentMode = "match";
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        stopMatch();
+        stopTap();
+        currentMode = tab.dataset.mode;
+        document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tab));
+        $("mode-match").classList.toggle("active", currentMode === "match");
+        $("mode-tap").classList.toggle("active", currentMode === "tap");
+        tab.blur();
+      });
+    });
+
+    /* =========================================================
+       BEATMATCH GAME
+       Each deck tracks a "phase" measured in beats. Deck B's phase
+       moves at a speed set by its pitch fader and the nudge buttons.
+       ========================================================= */
+    const M = {
+      running: false,
+      hard: false,
+      bpmA: 0,
+      baseB: 0,     // Deck B's original tempo
+      pitch: 0,     // pitch fader, in percent
+      nudge: 0,     // temporary speed change while a nudge is held
+      phaseA: 0,
+      phaseB: 0,
+      nextBeatA: 0,
+      nextBeatB: 0,
+      last: 0,
+      timer: null
+    };
+
+    function bpmB(includeNudge = true) {
+      return M.baseB * (1 + M.pitch / 100) * (includeNudge ? 1 + M.nudge : 1);
+    }
+
+    // How far apart the two decks are, as a fraction of a beat (-0.5 to 0.5).
+    // Positive means Deck B is ahead.
+    function phaseDiff() {
+      const d = (M.phaseB - M.phaseA) % 1;
+      return ((d + 1.5) % 1) - 0.5;
+    }
+
+    function matchTick() {
+      const now = ctx.currentTime;
+      const dt = now - M.last;
+      M.last = now;
+      M.phaseA += (dt * M.bpmA) / 60;
+      M.phaseB += (dt * bpmB()) / 60;
+
+      // If the browser paused us (background tab), skip missed beats instead of piling them up
+      if (M.nextBeatA < M.phaseA) M.nextBeatA = Math.ceil(M.phaseA);
+      if (M.nextBeatB < M.phaseB) M.nextBeatB = Math.ceil(M.phaseB);
+
+      const lookahead = now + 0.12;
+      let t;
+      while ((t = now + ((M.nextBeatA - M.phaseA) * 60) / M.bpmA) < lookahead) {
+        kick(Math.max(t, now));
+        hat(Math.max(t, now) + 30 / M.bpmA);
+        M.nextBeatA++;
+      }
+      while ((t = now + ((M.nextBeatB - M.phaseB) * 60) / bpmB()) < lookahead) {
+        kick(Math.max(t, now), 190, 0.45);
+        clap(Math.max(t, now));
+        M.nextBeatB++;
+      }
+    }
+
+    function lightBeats(container, phase) {
+      const beat = Math.floor(phase);
+      const frac = phase - beat;
+      [...container.children].forEach((dot, i) => {
+        dot.classList.toggle("on", beat >= 0 && ((beat % 4) + 4) % 4 === i && frac < 0.25);
+      });
+    }
+
+    function drawMatch() {
+      if (!M.running) return;
+      $("platterA").style.transform = `rotate(${M.phaseA * 90}deg)`;
+      $("platterB").style.transform = `rotate(${M.phaseB * 90}deg)`;
+      lightBeats($("beatsA"), M.phaseA);
+      lightBeats($("beatsB"), M.phaseB);
+      $("bpmA").textContent = M.bpmA.toFixed(1);
+      $("bpmB").textContent = M.hard ? "??.?" : bpmB(false).toFixed(1);
+
+      if (!M.hard) {
+        const d = phaseDiff();
+        const ms = (d * 60000) / M.bpmA;
+        $("phaseDot").style.left = 50 + d * 100 + "%";
+        $("phaseDot").classList.toggle("good", Math.abs(ms) < 20);
+        $("phaseMs").textContent =
+          Math.abs(ms) < 5 ? "on beat" : `${Math.abs(ms).toFixed(0)} ms ${ms > 0 ? "ahead" : "behind"}`;
+      }
+      requestAnimationFrame(drawMatch);
+    }
+
+    function setPitch(value) {
+      M.pitch = clamp(Math.round(value * 100) / 100, -8, 8);
+      $("pitch").value = M.pitch;
+      $("pitchLabel").textContent = (M.pitch >= 0 ? "+" : "") + M.pitch.toFixed(2) + "%";
+    }
+
+    function startMatch() {
+      audio();
+      stopMatch();
+      M.hard = $("difficulty").value === "hard";
+      M.bpmA = 118 + Math.floor(Math.random() * 15); // 118 to 132 BPM
+      const offset = (2 + Math.random() * 4) * (Math.random() < 0.5 ? -1 : 1); // B is 2-6% off
+      M.baseB = M.bpmA * (1 + offset / 100);
+      M.nudge = 0;
+      setPitch(0);
+
+      M.phaseA = (-0.15 * M.bpmA) / 60;                 // first kick in 0.15 s
+      M.phaseB = M.phaseA + 0.25 + Math.random() * 0.5; // start Deck B out of phase
+      M.nextBeatA = 0;
+      M.nextBeatB = Math.ceil(M.phaseB);
+      M.last = ctx.currentTime;
+      M.running = true;
+      M.timer = setInterval(matchTick, 15);
+
+      $("phaseWrap").style.visibility = M.hard ? "hidden" : "visible";
+      $("matchResult").classList.remove("show");
+      $("lockBtn").disabled = false;
+      $("stopMatch").disabled = false;
+      requestAnimationFrame(drawMatch);
+    }
+
+    function stopMatch() {
+      M.running = false;
+      M.nudge = 0;
+      clearInterval(M.timer);
+      $("lockBtn").disabled = true;
+      $("stopMatch").disabled = true;
+      document.querySelectorAll(".beats span").forEach((s) => s.classList.remove("on"));
+    }
+
+    function lockIn() {
+      if (!M.running) return;
+      const yourBpm = bpmB(false);
+      const bpmErr = Math.abs(yourBpm - M.bpmA);
+      const d = phaseDiff();
+      const ms = (d * 60000) / M.bpmA;
+      const score = clamp(Math.round(100 - bpmErr * 12 - Math.abs(ms) * 0.35), 0, 100);
+      const targetPitch = (M.bpmA / M.baseB - 1) * 100;
+      stopMatch();
+
+      const label = rate(score, [
+        "Perfect mix! The crowd didn't notice a thing.",
+        "Locked in. That's a clean blend.",
+        "Close, but you can hear the flam.",
+        "Trainwreck! Everyone heard that one."
+      ]);
+      const isBest = saveBest("beatlab-match", score);
+
+      $("matchResult").innerHTML = `
+        <div class="score">${score}<small> / 100</small></div>
+        <div class="rating">${label}${isBest ? " &#9733; New best!" : ""}</div>
+        <p>Tempo: you set Deck B to <strong>${yourBpm.toFixed(2)} BPM</strong>, and Deck A was <strong>${M.bpmA.toFixed(2)} BPM</strong>, off by ${bpmErr.toFixed(2)} BPM.</p>
+        <p>Timing: Deck B's beats were <strong>${Math.abs(ms).toFixed(0)} ms ${ms >= 0 ? "ahead" : "behind"}</strong>.</p>
+        <p>Deck B started at ${M.baseB.toFixed(2)} BPM, so the perfect fader setting was ${targetPitch >= 0 ? "+" : ""}${targetPitch.toFixed(2)}% (yours: ${M.pitch >= 0 ? "+" : ""}${M.pitch.toFixed(2)}%).${M.hard ? " Played on Hard: ears only." : ""}</p>`;
+      $("matchResult").classList.add("show");
+      showBests();
+    }
+
+    $("startMatch").addEventListener("click", (e) => { startMatch(); e.currentTarget.blur(); });
+    $("stopMatch").addEventListener("click", stopMatch);
+    $("lockBtn").addEventListener("click", lockIn);
+    $("pitch").addEventListener("input", (e) => setPitch(parseFloat(e.target.value)));
+    $("pitchDown").addEventListener("click", () => setPitch(M.pitch - 0.1));
+    $("pitchUp").addEventListener("click", () => setPitch(M.pitch + 0.1));
+
+    // Nudge buttons work while held down, like pushing a jog wheel
+    function holdNudge(button, amount) {
+      const on = (e) => { e.preventDefault(); if (M.running) M.nudge = amount; };
+      const off = () => { M.nudge = 0; };
+      button.addEventListener("pointerdown", on);
+      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => button.addEventListener(ev, off));
+    }
+    holdNudge($("nudgeBack"), -0.04);
+    holdNudge($("nudgeFwd"), 0.04);
+
+    /* =========================================================
+       TAP TEMPO TRAINER
+       ========================================================= */
+    const COUNT_IN = 8;   // beats of count-in for Hold the Tempo
+    const HOLD_TAPS = 16; // taps to collect after the beat drops out
+
+    const T = {
+      sub: "find",
+      running: false,
+      bpm: 0,
+      nextTime: 0,
+      beat: 0,
+      timer: null,
+      taps: [],
+      countInEnd: 0
+    };
+
+    const HOWTO = {
+      find: "A beat starts playing at a secret tempo. Tap along on the pad (or hit <kbd>Space</kbd>) for at least 8 beats, then reveal your score. You're graded on how close your BPM is and how steady your taps were.",
+      hold: "Pick a target tempo. You'll hear 8 beats of count-in, so tap along. Then the music drops out and you keep tapping on your own for " + HOLD_TAPS + " beats. Can you hold the tempo without rushing or dragging?"
+    };
+
+    function flashBeat(t) {
+      const delay = Math.max(0, (t - ctx.currentTime) * 1000);
+      setTimeout(() => {
+        $("beatLight").classList.add("on");
+        setTimeout(() => $("beatLight").classList.remove("on"), 90);
+      }, delay);
+    }
+
+    function tapTick() {
+      const lookahead = ctx.currentTime + 0.1;
+      while (T.nextTime < lookahead) {
+        if (T.sub === "hold" && T.beat >= COUNT_IN) return; // beat drops out
+        const accent = T.beat % 4 === 0;
+        kick(T.nextTime, accent ? 165 : 140, accent ? 0.95 : 0.7);
+        hat(T.nextTime + 30 / T.bpm);
+        flashBeat(T.nextTime);
+        if (T.sub === "hold") {
+          const n = T.beat + 1;
+          setTimeout(() => {
+            if (T.running) $("tapStatus").textContent = `Count-in ${n} / ${COUNT_IN}: tap along!`;
+          }, Math.max(0, (T.nextTime - ctx.currentTime) * 1000));
+        }
+        T.beat++;
+        T.nextTime += 60 / T.bpm;
+      }
+    }
+
+    function setSub(sub) {
+      stopTap();
+      T.sub = sub;
+      document.querySelectorAll(".sub-tabs .btn").forEach((b) => b.classList.toggle("active", b.dataset.sub === sub));
+      $("tapHowto").innerHTML = HOWTO[sub];
+      $("targetRow").style.display = sub === "hold" ? "block" : "none";
+      $("revealBtn").style.display = sub === "find" ? "inline-block" : "none";
+      $("tapReadoutLabel").textContent = "Your tempo";
+      resetTapDisplay();
+      $("tapStatus").innerHTML = "Press Start, then tap the pad or hit <kbd>Space</kbd>.";
+    }
+
+    function resetTapDisplay() {
+      $("tapBpm").textContent = "---.-";
+      $("tapCount").textContent = "0";
+      $("tapSteady").textContent = "-";
+      $("tapGraph").innerHTML = "";
+      $("tapResult").classList.remove("show");
+    }
+
+    function startTap() {
+      audio();
+      stopTap();
+      resetTapDisplay();
+      T.taps = [];
+      T.beat = 0;
+      T.bpm = T.sub === "find" ? 90 + Math.floor(Math.random() * 61) : Number($("target").value);
+      T.nextTime = ctx.currentTime + 0.2;
+      T.countInEnd = T.nextTime + (COUNT_IN * 60) / T.bpm;
+      T.running = true;
+      T.timer = setInterval(tapTick, 25);
+      $("stopTap").disabled = false;
+      $("revealBtn").disabled = true;
+      $("tapStatus").textContent = T.sub === "find" ? "Listen... and start tapping along!" : "Get ready...";
+    }
+
+    function stopTap() {
+      T.running = false;
+      clearInterval(T.timer);
+      $("stopTap").disabled = true;
+      $("revealBtn").disabled = true;
+    }
+
+    // Time between taps, ignoring obvious misses (gaps over 1.8x the typical gap)
+    function tapIntervals(taps) {
+      const gaps = [];
+      for (let i = 1; i < taps.length; i++) gaps.push(taps[i] - taps[i - 1]);
+      if (gaps.length < 3) return gaps;
+      const sorted = [...gaps].sort((a, b) => a - b);
+      const median = sorted[Math.floor(sorted.length / 2)];
+      return gaps.filter((g) => g < median * 1.8 && g > median * 0.55);
+    }
+
+    // Bar chart: each tap gap vs. the real beat (bars up = rushing, down = dragging)
+    function drawGraph(gaps, period) {
+      const graph = $("tapGraph");
+      graph.innerHTML = "";
+      gaps.slice(-40).forEach((g) => {
+        const devMs = (g - period) * 1000;
+        const h = Math.min(Math.abs(devMs), 100) / 2; // 100 ms = half the graph height
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        const span = document.createElement("span");
+        span.style.height = h + "%";
+        if (devMs < 0) span.style.bottom = "50%"; else span.style.top = "50%";
+        span.style.background = Math.abs(devMs) < 15 ? "var(--good)" : Math.abs(devMs) < 40 ? "var(--a)" : "var(--accent)";
+        bar.appendChild(span);
+        graph.appendChild(bar);
+      });
+    }
+
+    function onTap() {
+      if (!ctx || !T.running) return;
+      const t = ctx.currentTime;
+      $("tapPad").classList.add("hit");
+      setTimeout(() => $("tapPad").classList.remove("hit"), 80);
+
+      const period = 60 / T.bpm;
+
+      if (T.sub === "find") {
+        T.taps.push(t);
+      } else {
+        // In Hold mode, only count taps once the beat has dropped out
+        if (t < T.countInEnd - period / 2) return;
+        T.taps.push(t);
+        $("tapStatus").textContent = `On your own! ${T.taps.length} / ${HOLD_TAPS} taps`;
+      }
+
+      const gaps = tapIntervals(T.taps);
+      $("tapCount").textContent = T.taps.length;
+      if (gaps.length >= 1) {
+        const recent = gaps.slice(-8);
+        $("tapBpm").textContent = (60 / mean(recent)).toFixed(1);
+        $("tapSteady").textContent = gaps.length >= 3 ? `±${(stdev(gaps) * 1000).toFixed(0)} ms` : "-";
+        drawGraph(gaps, period);
+      }
+
+      if (T.sub === "find" && T.taps.length >= 9) {
+        $("revealBtn").disabled = false;
+        $("tapStatus").textContent = "Nice. Keep going, or reveal your score.";
+      }
+      if (T.sub === "hold" && T.taps.length >= HOLD_TAPS) finishHold();
+    }
+
+    function finishFind() {
+      const gaps = tapIntervals(T.taps);
+      if (gaps.length < 4) return;
+      stopTap();
+      const yourBpm = 60 / mean(gaps);
+      const err = Math.abs(yourBpm - T.bpm);
+      const sd = stdev(gaps) * 1000;
+      const score = clamp(Math.round(100 - err * 5 - sd * 0.4), 0, 100);
+      const isBest = saveBest("beatlab-find", score);
+      const label = rate(score, ["Human metronome!", "Solid ears.", "Getting there.", "Keep practicing!"]);
+
+      $("tapStatus").textContent = `The secret tempo was ${T.bpm} BPM.`;
+      $("tapResult").innerHTML = `
+        <div class="score">${score}<small> / 100</small></div>
+        <div class="rating">${label}${isBest ? " &#9733; New best!" : ""}</div>
+        <p>The beat was <strong>${T.bpm} BPM</strong>. You tapped <strong>${yourBpm.toFixed(1)} BPM</strong>, off by ${err.toFixed(1)} BPM.</p>
+        <p>Steadiness: your taps varied by about <strong>±${sd.toFixed(0)} ms</strong>. Pro DJs usually stay under ±20 ms.</p>`;
+      $("tapResult").classList.add("show");
+      showBests();
+    }
+
+    function finishHold() {
+      stopTap();
+      const period = 60 / T.bpm;
+      const gaps = tapIntervals(T.taps);
+      const yourBpm = 60 / mean(gaps);
+      const err = Math.abs(yourBpm - T.bpm);
+      const sd = stdev(gaps) * 1000;
+
+      // Drift: how far the last tap landed from where the beat would have been
+      const last = T.taps[T.taps.length - 1];
+      const beatsIn = Math.round((last - T.countInEnd) / period);
+      const driftMs = (last - (T.countInEnd + beatsIn * period)) * 1000;
+
+      // Rushing or dragging? Compare the first half of the taps to the second half
+      const half = Math.floor(gaps.length / 2);
+      const early = 60 / mean(gaps.slice(0, half));
+      const late = 60 / mean(gaps.slice(half));
+      const trend = late - early > 1 ? "You sped up toward the end (rushing)." :
+                    early - late > 1 ? "You slowed down toward the end (dragging)." :
+                    "You held a steady tempo the whole way.";
+
+      const score = clamp(Math.round(100 - err * 5 - sd * 0.4 - Math.abs(driftMs) * 0.15), 0, 100);
+      const isBest = saveBest("beatlab-hold", score);
+      const label = rate(score, ["Rock solid!", "Tight timing.", "A little wobbly.", "The groove got away from you."]);
+
+      $("tapStatus").textContent = "Done! Here's how you held up.";
+      $("tapResult").innerHTML = `
+        <div class="score">${score}<small> / 100</small></div>
+        <div class="rating">${label}${isBest ? " &#9733; New best!" : ""}</div>
+        <p>Target <strong>${T.bpm} BPM</strong>. You averaged <strong>${yourBpm.toFixed(1)} BPM</strong> once the beat dropped out.</p>
+        <p>Steadiness: <strong>±${sd.toFixed(0)} ms</strong> between taps. Your last tap was <strong>${Math.abs(driftMs).toFixed(0)} ms ${driftMs >= 0 ? "late" : "early"}</strong> compared to the real beat.</p>
+        <p>${trend}</p>`;
+      $("tapResult").classList.add("show");
+      showBests();
+    }
+
+    document.querySelectorAll(".sub-tabs .btn").forEach((b) =>
+      b.addEventListener("click", () => { setSub(b.dataset.sub); b.blur(); })
+    );
+    $("target").addEventListener("input", (e) => { $("targetLabel").textContent = e.target.value; });
+    $("startTap").addEventListener("click", (e) => { startTap(); e.currentTarget.blur(); });
+    $("stopTap").addEventListener("click", () => {
+      stopTap();
+      $("tapStatus").textContent = "Stopped. Press Start to try again.";
+    });
+    $("revealBtn").addEventListener("click", finishFind);
+    $("tapPad").addEventListener("pointerdown", (e) => { e.preventDefault(); onTap(); });
+
+    /* =========================================================
+       KEYBOARD CONTROLS
+       ========================================================= */
+    document.addEventListener("keydown", (e) => {
+      if (currentMode === "tap" && e.code === "Space") {
+        e.preventDefault();
+        if (!e.repeat) onTap();
+      }
+      if (currentMode === "match" && M.running) {
+        if (e.code === "ArrowLeft" || e.code === "ArrowRight") {
+          e.preventDefault();
+          M.nudge = e.code === "ArrowRight" ? 0.04 : -0.04;
+        }
+        if (e.code === "ArrowUp" || e.code === "ArrowDown") {
+          e.preventDefault();
+          setPitch(M.pitch + (e.code === "ArrowUp" ? 0.1 : -0.1));
+        }
+      }
+    });
+
+    document.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowLeft" || e.code === "ArrowRight") M.nudge = 0;
+      if (currentMode === "tap" && e.code === "Space") e.preventDefault();
+    });
+
+    // Initial setup
+    setSub("find");
+    showBests();
+  </script>
+</body>
+</html>

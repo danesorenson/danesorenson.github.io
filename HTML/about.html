@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<!-- Dane Sorenson, IS 201 Section 001, December 6, 2026 -->
+<html lang="en">
+<head>
+  <title>About Me | Dane Sorenson</title>
+  <link rel="stylesheet" href="../Styles/layout-styles.css">
+</head>
+<body>
+  <!-- Header: photo and name on the left, navigation on the right -->
+  <div class="common header">
+    <div class="brand">
+      <img class="header-photo" src="../Images/wed.jpeg" alt="Wedding guest having fun">
+      <span class="site-name">Dane Sorenson</span>
+    </div>
+    <nav class="subheader">
+      <a href="../index.html">Home</a>
+      <a href="#top" class="active">About Me</a>
+      <a href="app.html">Beat Lab</a>
+    </nav>
+  </div>
+
+  <!-- Left menu: on-page anchors -->
+  <div class="common left-menu">
+    <p class="menu-title">On this page</p>
+    <a href="#top">Top</a>
+    <a href="#story">My Story</a>
+    <a href="#setup">Setup</a>
+    <a href="#genres">Genres</a>
+    <a href="#favorite-set">Favorite Set</a>
+    <a href="#edm-data">EDM Data</a>
+    <a href="#beat-lab">Beat Lab</a>
+  </div>
+
+  <!-- Main body -->
+  <div class="common main-body">
+    <h1 id="top">About Me</h1>
+
+    <h2 id="story">My Story</h2>
+    <div class="intro">
+      <img class="intro-photo" src="../Images/kidme.jpeg" alt="Me as a kid">
+      <p>
+        Raised between D.C. and Las Vegas and now living in the Salt Lake City area as a college student, I bring a sharp mix of drive and style to my sets. Behind the decks, I run a Pioneer XDJ-RX3 controller paired with JBL EON712 speakers, while my sound starts with house and branches out across hard house, hardgroove, trance, and UK garage.
+      </p>
+    </div>
+
+    <div class="story-card">
+      <h3>How It Started</h3>
+      <p>
+        I first started getting into DJing my <strong>freshman year</strong> of college. I had listened to popular 2016 EDM and recent 2023 house artists like Chris Lake and Fisher but had never thought about mixing. My friend, however, was always mixing before we went out, and when he saw that I took an interest, he started to teach me. It wasn't long before I had my own board, a DDJ Flex 400, and was nonstop mixing. I started mixing at pregames, mostly for fun. I then had a friend who had a wedding, and I offered to do it for free. I guess that was the start. As word began to spread, I started doing all sorts of gigs, got a better setup, and learned a lot more, and I am still in love with it.
+      </p>
+    </div>
+
+    <div class="story-card">
+      <h3>Favorite Sets</h3>
+      <p>
+        Honestly, my favorite "sets" are still the small ones, like a <strong>pregame</strong> or a small get-together with friends. I just feel the most freedom, and it's 100% about having a good time. It's what began my love of mixing and what will keep me mixing.
+      </p>
+    </div>
+
+    <div class="story-card">
+      <h3>Goals</h3>
+      <p>
+        When it comes to <strong>goals</strong> for my "DJing career," I would say I am pretty open. I love mixing and will continue to do any show I can. One specific goal I definitely have, though, is to focus more on sets where I have more freedom to play the music I want and do the type of set I desire. It sounds contrary, but I also want to push myself with my sets and use more sounds I haven't experimented with as much.
+      </p>
+    </div>
+
+    <h2>Setup &amp; Genres</h2>
+    <!-- Ordered list with unordered lists nested inside -->
+    <ol class="gear-list">
+      <li id="setup"><span class="list-label">Setup</span>
+        <ul>
+          <li>Pioneer XDJ-RX3 controller</li>
+          <li>JBL EON712 speakers</li>
+        </ul>
+      </li>
+      <li id="genres"><span class="list-label">Genres</span>
+        <ul class="tags">
+          <li>House</li>
+          <li>Hard house</li>
+          <li>Hardgroove</li>
+          <li>Trance</li>
+          <li>UK garage</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h2 id="favorite-set">Favorite Set</h2>
+    <div class="video">
+      <iframe width="560" height="315" src="https://www.youtube.com/embed/BXQiF013FJ0" title="My current favorite set" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <p class="caption">My current favorite set</p>
+    </div>
+
+    <h2 id="edm-data">EDM by the Numbers</h2>
+    <div class="tableau">
+      <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+      <tableau-viz src="https://public.tableau.com/views/APlaylistersGuideElectronicDanceMusicin2022/EDMFinal" width="800" height="700" toolbar="bottom" hide-tabs></tableau-viz>
+      <p class="caption">A Playlister's Guide to Electronic Dance Music in 2022 (Tableau viz by Matthew Liou)</p>
+    </div>
+
+    <h2 id="beat-lab">Beat Lab</h2>
+    <p>
+      Test your DJ skills with a small web app I built in collaboration with AI. In <strong>Beatmatch</strong>, bring a second deck in on beat using a pitch fader and nudge controls. In the <strong>Tap Tempo Trainer</strong>, find a song's hidden BPM by ear, or keep the beat going on your own after the music drops out.
+    </p>
+    <p class="cta-wrap"><a class="cta" href="app.html">Open Beat Lab &rarr;</a></p>
+
+    <p class="back-to-top"><a href="#top">Back to the top</a></p>
+  </div>
+
+  <!-- Right menu: booking and social -->
+  <div class="common right-menu">
+    <h3>Book Me</h3>
+    <p>Available for parties, weddings, and events around Salt Lake City.</p>
+    <a class="button" href="https://www.instagram.com/dane.sorenson/" target="_blank" title="Message me on Instagram">Message Me</a>
+
+    <h3>Instagram</h3>
+    <p><a href="https://www.instagram.com/dane.sorenson/" target="_blank" title="My Instagram page">@dane.sorenson</a></p>
+  </div>
+
+  <div class="common footer">
+    Dane Sorenson | &copy; 2026 | IS 201
+  </div>
+</body>
+</html>
